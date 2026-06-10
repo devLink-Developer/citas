@@ -2,7 +2,7 @@ import Constants from "expo-constants";
 
 import { readRefreshToken, saveTokens } from "../storage/secureTokens";
 
-const fallbackUrl = "http://localhost:8000/api/v1";
+const fallbackUrl = "http://168.181.186.114:8003/api/v1";
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? (Constants.expoConfig?.extra?.apiUrl as string | undefined) ?? fallbackUrl;
 
 let accessToken: string | null = null;

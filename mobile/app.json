@@ -13,7 +13,7 @@
       "package": "com.devlink.citas"
     },
     "extra": {
-      "apiUrl": "http://localhost:8000/api/v1"
+      "apiUrl": "http://168.181.186.114:8003/api/v1"
     }
   }
 }

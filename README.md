@@ -17,8 +17,9 @@ docker compose up --build
 
 Servicios principales:
 
-- API: `http://localhost:8000/api/v1/`
-- Swagger: `http://localhost:8000/api/docs/`
+- API local Docker: `http://localhost:8003/api/v1/`
+- Swagger local Docker: `http://localhost:8003/api/docs/`
+- API temporal mobile: `http://168.181.186.114:8003/api/v1/`
 - Flower: `http://localhost:5555/`
 
 ## Desarrollo backend sin Docker
@@ -41,7 +42,15 @@ npm install
 npm run start
 ```
 
-Configura `EXPO_PUBLIC_API_URL` en `mobile/.env` si tu API no corre en `http://localhost:8000/api/v1`.
+Configura `EXPO_PUBLIC_API_URL` en `mobile/.env` si tu API no corre en `http://168.181.186.114:8003/api/v1`.
+
+Los APK debug no incluyen el bundle JavaScript. Para abrir un APK debug, deja Metro corriendo con `npm run start`; si usas un telefono fisico por USB, ejecuta tambien:
+
+```powershell
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8081 tcp:8081
+```
+
+Para instalar la app sin Metro, usa un APK release.
 
 ## Seguridad y privacidad
 
