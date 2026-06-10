@@ -1,0 +1,1537 @@
+openapi: 3.0.3
+info:
+  title: Citas API
+  version: 1.0.0
+  description: API REST para app de compatibilidad de pareja con IA.
+paths:
+  /api/v1/analysis/jobs/:
+    get:
+      operationId: analysis_jobs_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AnalysisJob'
+          description: ''
+    post:
+      operationId: analysis_jobs_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisJob'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnalysisJob'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnalysisJob'
+      security:
+      - jwtAuth: []
+      responses:
+        '202':
+          description: No response body
+  /api/v1/analysis/jobs/{id}/:
+    get:
+      operationId: api_v1_analysis_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+          description: ''
+  /api/v1/analysis/jobs/latest/:
+    get:
+      operationId: api_v1_analysis_jobs_latest_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalysisJob'
+          description: ''
+  /api/v1/analysis/profile/:
+    get:
+      operationId: api_v1_analysis_profile_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PsychProfileSnapshot'
+          description: ''
+  /api/v1/auth/login/:
+    post:
+      operationId: api_v1_auth_login_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EmailTokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailTokenObtainPair'
+          description: ''
+  /api/v1/auth/logout/:
+    post:
+      operationId: api_v1_auth_logout_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Logout'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Logout'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Logout'
+          description: ''
+  /api/v1/auth/me/:
+    get:
+      operationId: api_v1_auth_me_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    put:
+      operationId: api_v1_auth_me_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/User'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/User'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+    patch:
+      operationId: api_v1_auth_me_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUser'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: api_v1_auth_register_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: api_v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/chat/conversations/:
+    get:
+      operationId: api_v1_chat_conversations_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+    post:
+      operationId: api_v1_chat_conversations_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Conversation'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+          description: ''
+  /api/v1/chat/conversations/{conversation_id}/messages/:
+    get:
+      operationId: api_v1_chat_conversations_messages_retrieve
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+    post:
+      operationId: api_v1_chat_conversations_messages_create
+      parameters:
+      - in: path
+        name: conversation_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Message'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Message'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Message'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+          description: ''
+  /api/v1/interview/questions/:
+    get:
+      operationId: api_v1_interview_questions_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InterviewQuestion'
+          description: ''
+  /api/v1/interview/responses/:
+    get:
+      operationId: api_v1_interview_responses_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InterviewResponse'
+          description: ''
+  /api/v1/interview/responses/{question_code}/:
+    put:
+      operationId: api_v1_interview_responses_update
+      parameters:
+      - in: path
+        name: question_code
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpsertInterviewResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UpsertInterviewResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UpsertInterviewResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpsertInterviewResponse'
+          description: ''
+  /api/v1/interview/submissions/:
+    post:
+      operationId: api_v1_interview_submissions_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InterviewSubmission'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/InterviewSubmission'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/InterviewSubmission'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewSubmission'
+          description: ''
+  /api/v1/interview/submissions/latest/:
+    get:
+      operationId: api_v1_interview_submissions_latest_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InterviewSubmission'
+          description: ''
+  /api/v1/match/{user_id}/compatibility/:
+    get:
+      operationId: api_v1_match_compatibility_retrieve
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSuggestion'
+          description: ''
+  /api/v1/match/actions/:
+    post:
+      operationId: api_v1_match_actions_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchAction'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchAction'
+          description: ''
+  /api/v1/match/attributes/:
+    get:
+      operationId: api_v1_match_attributes_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserAttributeScore'
+          description: ''
+  /api/v1/match/preferences/:
+    get:
+      operationId: api_v1_match_preferences_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+    put:
+      operationId: api_v1_match_preferences_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+    patch:
+      operationId: api_v1_match_preferences_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+  /api/v1/match/suggestions/:
+    get:
+      operationId: api_v1_match_suggestions_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Un número de página dentro del conjunto de resultados paginado.
+        schema:
+          type: integer
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMatchSuggestionList'
+          description: ''
+  /api/v1/match/suggestions/refresh/:
+    post:
+      operationId: api_v1_match_suggestions_refresh_create
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchSuggestion'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchSuggestion'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchSuggestion'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchSuggestion'
+          description: ''
+  /api/v1/profile/:
+    get:
+      operationId: api_v1_profile_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingProfile'
+          description: ''
+    put:
+      operationId: api_v1_profile_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DatingProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DatingProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DatingProfile'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingProfile'
+          description: ''
+    patch:
+      operationId: api_v1_profile_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDatingProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDatingProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDatingProfile'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatingProfile'
+          description: ''
+  /api/v1/profile/attributes/:
+    get:
+      operationId: api_v1_profile_attributes_list
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserAttributeScore'
+          description: ''
+  /api/v1/profile/preferences/:
+    get:
+      operationId: api_v1_profile_preferences_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+    put:
+      operationId: api_v1_profile_preferences_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MatchPreference'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+    patch:
+      operationId: api_v1_profile_preferences_partial_update
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMatchPreference'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchPreference'
+          description: ''
+  /api/v1/profile/psychological/:
+    get:
+      operationId: api_v1_profile_psychological_retrieve
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PsychProfileSnapshot'
+          description: ''
+components:
+  schemas:
+    ActionEnum:
+      enum:
+      - like
+      - skip
+      - block
+      - report
+      type: string
+      description: |-
+        * `like` - Like
+        * `skip` - Skip
+        * `block` - Block
+        * `report` - Report
+    AnalysisJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        submission:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/AnalysisJobStatusEnum'
+          readOnly: true
+        input_hash:
+          type: string
+          readOnly: true
+        prompt_version:
+          type: string
+          readOnly: true
+        schema_version:
+          type: string
+          readOnly: true
+        model:
+          type: string
+          readOnly: true
+        fallback_model:
+          type: string
+          readOnly: true
+        response_id:
+          type: string
+          readOnly: true
+        token_usage_json:
+          readOnly: true
+        moderation_flags_json:
+          readOnly: true
+        validation_status:
+          type: string
+          readOnly: true
+        attempt_count:
+          type: integer
+          readOnly: true
+        started_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        error:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attempt_count
+      - created_at
+      - error
+      - fallback_model
+      - finished_at
+      - id
+      - input_hash
+      - model
+      - moderation_flags_json
+      - prompt_version
+      - response_id
+      - schema_version
+      - started_at
+      - status
+      - submission
+      - token_usage_json
+      - validation_status
+    AnalysisJobStatusEnum:
+      enum:
+      - pending
+      - running
+      - completed
+      - failed
+      - failed_validation
+      - blocked
+      type: string
+      description: |-
+        * `pending` - Pendiente
+        * `running` - Procesando
+        * `completed` - Completado
+        * `failed` - Fallido
+        * `failed_validation` - Validacion fallida
+        * `blocked` - Bloqueado
+    CompatibilityAttribute:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 80
+        category:
+          type: string
+          maxLength: 40
+        label:
+          type: string
+          maxLength: 120
+        description:
+          type: string
+        min_value:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        max_value:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        is_sensitive:
+          type: boolean
+      required:
+      - category
+      - code
+      - label
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        participant_ids:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        last_message:
+          allOf:
+          - $ref: '#/components/schemas/Message'
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - last_message
+      - participant_ids
+    DatingProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 80
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        age:
+          type: integer
+          nullable: true
+          readOnly: true
+        gender:
+          type: string
+          maxLength: 40
+        orientation:
+          type: string
+          maxLength: 40
+        bio:
+          type: string
+        city:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          maxLength: 120
+        approximate_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+        approximate_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+        visibility_status:
+          $ref: '#/components/schemas/VisibilityStatusEnum'
+        sensitive_attributes_consent:
+          type: boolean
+        profile_visible_to_matches:
+          type: boolean
+      required:
+      - age
+      - display_name
+      - id
+    EmailTokenObtainPair:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - email
+      - password
+    InterviewQuestion:
+      type: object
+      properties:
+        code:
+          type: string
+          maxLength: 10
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        phase:
+          type: string
+          maxLength: 40
+        prompt:
+          type: string
+        analyzes: {}
+        answer_type:
+          type: string
+          maxLength: 20
+        options: {}
+        version:
+          type: string
+          maxLength: 40
+      required:
+      - code
+      - order
+      - phase
+      - prompt
+    InterviewResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        question_code:
+          type: string
+          readOnly: true
+        prompt:
+          type: string
+          readOnly: true
+        answer_json: {}
+        answered_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - answered_at
+      - id
+      - prompt
+      - question_code
+    InterviewSubmission:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        question_version:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/InterviewSubmissionStatusEnum'
+          readOnly: true
+        submitted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        response_snapshot:
+          readOnly: true
+        input_hash:
+          type: string
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+      required:
+      - error
+      - id
+      - input_hash
+      - question_version
+      - response_snapshot
+      - status
+      - submitted_at
+    InterviewSubmissionStatusEnum:
+      enum:
+      - submitted
+      - processing
+      - completed
+      - failed
+      - blocked
+      type: string
+      description: |-
+        * `submitted` - Enviada
+        * `processing` - Procesando
+        * `completed` - Completada
+        * `failed` - Fallida
+        * `blocked` - Bloqueada
+    Logout:
+      type: object
+      properties:
+        refresh:
+          type: string
+    MatchAction:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        target_user_id:
+          type: string
+          format: uuid
+          writeOnly: true
+        action:
+          $ref: '#/components/schemas/ActionEnum'
+        reason:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - created_at
+      - id
+      - target_user_id
+    MatchPreference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_age:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_distance_km:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        genders: {}
+        orientations: {}
+        dealbreakers: {}
+      required:
+      - id
+    MatchSuggestion:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        candidate:
+          type: integer
+        candidate_profile:
+          allOf:
+          - $ref: '#/components/schemas/DatingProfile'
+          readOnly: true
+        score:
+          type: number
+          format: double
+        score_breakdown_json: {}
+        generated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - candidate
+      - candidate_profile
+      - generated_at
+      - id
+      - score
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        conversation:
+          type: string
+          format: uuid
+          readOnly: true
+        sender:
+          type: integer
+          readOnly: true
+        body:
+          type: string
+          maxLength: 4000
+        client_message_id:
+          type: string
+          maxLength: 120
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MessageStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - client_message_id
+      - conversation
+      - created_at
+      - id
+      - sender
+      - status
+    MessageStatusEnum:
+      enum:
+      - sent
+      - delivered
+      - failed
+      type: string
+      description: |-
+        * `sent` - Enviado
+        * `delivered` - Entregado
+        * `failed` - Fallido
+    PaginatedMatchSuggestionList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MatchSuggestion'
+    PatchedDatingProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        display_name:
+          type: string
+          maxLength: 80
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        age:
+          type: integer
+          nullable: true
+          readOnly: true
+        gender:
+          type: string
+          maxLength: 40
+        orientation:
+          type: string
+          maxLength: 40
+        bio:
+          type: string
+        city:
+          type: string
+          maxLength: 120
+        country:
+          type: string
+          maxLength: 120
+        approximate_latitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+        approximate_longitude:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,5})?$
+          nullable: true
+        visibility_status:
+          $ref: '#/components/schemas/VisibilityStatusEnum'
+        sensitive_attributes_consent:
+          type: boolean
+        profile_visible_to_matches:
+          type: boolean
+    PatchedMatchPreference:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        min_age:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_age:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        max_distance_km:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        genders: {}
+        orientations: {}
+        dealbreakers: {}
+    PatchedUser:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellido
+          maxLength: 150
+        is_email_verified:
+          type: boolean
+          readOnly: true
+        accepted_terms_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        accepted_ai_processing_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        has_completed_onboarding:
+          type: boolean
+          readOnly: true
+    PsychProfileSnapshot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        version:
+          type: string
+          readOnly: true
+        summary_es:
+          type: string
+          readOnly: true
+        matching_notes_es:
+          readOnly: true
+        traits_json:
+          readOnly: true
+        category_scores_json:
+          readOnly: true
+        risk_flags_json:
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category_scores_json
+      - created_at
+      - id
+      - is_active
+      - matching_notes_es
+      - risk_flags_json
+      - summary_es
+      - traits_json
+      - version
+    Register:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        accepted_terms:
+          type: boolean
+          writeOnly: true
+        accepted_ai_processing:
+          type: boolean
+          writeOnly: true
+      required:
+      - accepted_ai_processing
+      - accepted_terms
+      - email
+      - id
+      - password
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    UpsertInterviewResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+          maxLength: 4000
+      required:
+      - answer
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        email:
+          type: string
+          format: email
+          readOnly: true
+        first_name:
+          type: string
+          title: Nombre
+          maxLength: 150
+        last_name:
+          type: string
+          title: Apellido
+          maxLength: 150
+        is_email_verified:
+          type: boolean
+          readOnly: true
+        accepted_terms_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        accepted_ai_processing_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        has_completed_onboarding:
+          type: boolean
+          readOnly: true
+      required:
+      - accepted_ai_processing_at
+      - accepted_terms_at
+      - email
+      - has_completed_onboarding
+      - id
+      - is_email_verified
+    UserAttributeScore:
+      type: object
+      properties:
+        attribute:
+          $ref: '#/components/schemas/CompatibilityAttribute'
+        score:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        confidence:
+          type: number
+          format: double
+        version:
+          type: string
+          maxLength: 40
+        evidence_question_ids: {}
+        rationale_es:
+          type: string
+      required:
+      - attribute
+      - score
+    VisibilityStatusEnum:
+      enum:
+      - draft
+      - visible
+      - paused
+      - blocked
+      type: string
+      description: |-
+        * `draft` - Borrador
+        * `visible` - Visible
+        * `paused` - Pausado
+        * `blocked` - Bloqueado
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

@@ -1,0 +1,136 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: citas
+      POSTGRES_USER: citas
+      POSTGRES_PASSWORD: citas
+    ports:
+      - "${POSTGRES_PORT:-5435}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U citas -d citas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6380}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:19006,http://localhost:8081}
+      DATABASE_URL: ${DATABASE_URL:-postgres://citas:citas@postgres:5432/citas}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_PROFILE_MODEL: ${OPENAI_PROFILE_MODEL:-gpt-5.5}
+      OPENAI_PROFILE_FALLBACK_MODEL: ${OPENAI_PROFILE_FALLBACK_MODEL:-gpt-5.4}
+      OPENAI_MODERATION_MODEL: ${OPENAI_MODERATION_MODEL:-omni-moderation-latest}
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_catalog &&
+             gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    volumes:
+      - ./backend:/app
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8003}:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:19006,http://localhost:8081}
+      DATABASE_URL: ${DATABASE_URL:-postgres://citas:citas@postgres:5432/citas}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_PROFILE_MODEL: ${OPENAI_PROFILE_MODEL:-gpt-5.5}
+      OPENAI_PROFILE_FALLBACK_MODEL: ${OPENAI_PROFILE_FALLBACK_MODEL:-gpt-5.4}
+      OPENAI_MODERATION_MODEL: ${OPENAI_MODERATION_MODEL:-omni-moderation-latest}
+    command: celery -A config worker -l info -Q default,analysis,matching
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - web
+      - redis
+
+  beat:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      DEBUG: ${DEBUG:-1}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,web}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:19006,http://localhost:8081}
+      DATABASE_URL: ${DATABASE_URL:-postgres://citas:citas@postgres:5432/citas}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_PROFILE_MODEL: ${OPENAI_PROFILE_MODEL:-gpt-5.5}
+      OPENAI_PROFILE_FALLBACK_MODEL: ${OPENAI_PROFILE_FALLBACK_MODEL:-gpt-5.4}
+      OPENAI_MODERATION_MODEL: ${OPENAI_MODERATION_MODEL:-omni-moderation-latest}
+    command: celery -A config beat -l info
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - web
+      - redis
+
+  flower:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.backend
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.local}
+      SECRET_KEY: ${SECRET_KEY:-dev-secret-change-me}
+      DEBUG: ${DEBUG:-1}
+      DATABASE_URL: ${DATABASE_URL:-postgres://citas:citas@postgres:5432/citas}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    command: celery -A config flower --port=5555
+    ports:
+      - "5555:5555"
+    depends_on:
+      - redis
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_data:/var/www/static:ro
+      - media_data:/var/www/media:ro
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  static_data:
+  media_data:
